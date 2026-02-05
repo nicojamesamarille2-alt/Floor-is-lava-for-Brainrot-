@@ -1,0 +1,216 @@
+-- Teleport GUI with Neon Theme
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Teleport positions
+local teleportPositions = {
+    Vector3.new(825, 4, -600),
+    Vector3.new(-1961, 19, -602)
+}
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TeleportGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Main Panel
+local mainPanel = Instance.new("Frame")
+mainPanel.Name = "MainPanel"
+mainPanel.Size = UDim2.new(0, 220, 0, 140)
+mainPanel.Position = UDim2.new(0.5, -110, 0.5, -70)
+mainPanel.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+mainPanel.BorderSizePixel = 0
+mainPanel.Active = true
+mainPanel.Draggable = true
+mainPanel.Parent = screenGui
+
+-- Round corners for main panel
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 15)
+mainCorner.Parent = mainPanel
+
+-- Neon border effect
+local neonBorder = Instance.new("UIStroke")
+neonBorder.Color = Color3.fromRGB(0, 255, 255)
+neonBorder.Thickness = 3
+neonBorder.Transparency = 0.3
+neonBorder.Parent = mainPanel
+
+-- Neon glow effect animation
+local function animateNeonGlow()
+    local glowTween = TweenService:Create(
+        neonBorder,
+        TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Transparency = 0, Thickness = 4}
+    )
+    glowTween:Play()
+end
+animateNeonGlow()
+
+-- Top Bar (for dragging and buttons)
+local topBar = Instance.new("Frame")
+topBar.Name = "TopBar"
+topBar.Size = UDim2.new(1, 0, 0, 35)
+topBar.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+topBar.BorderSizePixel = 0
+topBar.Parent = mainPanel
+
+local topBarCorner = Instance.new("UICorner")
+topBarCorner.CornerRadius = UDim.new(0, 15)
+topBarCorner.Parent = topBar
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0, 150, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Teleport"
+title.TextColor3 = Color3.fromRGB(0, 255, 255)
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = topBar
+
+-- Minimize Button
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Name = "MinimizeButton"
+minimizeBtn.Size = UDim2.new(0, 30, 0, 25)
+minimizeBtn.Position = UDim2.new(1, -70, 0, 5)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+minimizeBtn.Text = "_"
+minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeBtn.TextSize = 18
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.Parent = topBar
+
+local minCorner = Instance.new("UICorner")
+minCorner.CornerRadius = UDim.new(0, 6)
+minCorner.Parent = minimizeBtn
+
+-- Close Button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Name = "CloseButton"
+closeBtn.Size = UDim2.new(0, 30, 0, 25)
+closeBtn.Position = UDim2.new(1, -35, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextSize = 14
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Parent = topBar
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 6)
+closeCorner.Parent = closeBtn
+
+-- Content Frame
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "ContentFrame"
+contentFrame.Size = UDim2.new(1, -20, 1, -45)
+contentFrame.Position = UDim2.new(0, 10, 0, 40)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainPanel
+
+-- Function to create teleport buttons
+local function createTeleportButton(index, position)
+    local btnPanel = Instance.new("Frame")
+    btnPanel.Name = "TpButton" .. index
+    btnPanel.Size = UDim2.new(1, 0, 0, 40)
+    btnPanel.Position = UDim2.new(0, 0, 0, (index - 1) * 48)
+    btnPanel.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+    btnPanel.BorderSizePixel = 0
+    btnPanel.Parent = contentFrame
+    
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 10)
+    btnCorner.Parent = btnPanel
+    
+    local btnStroke = Instance.new("UIStroke")
+    btnStroke.Color = Color3.fromRGB(0, 200, 255)
+    btnStroke.Thickness = 2
+    btnStroke.Transparency = 0.5
+    btnStroke.Parent = btnPanel
+    
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, 0, 1, 0)
+    button.BackgroundTransparency = 1
+    button.Text = "Tp. " .. index
+    button.TextColor3 = Color3.fromRGB(0, 255, 255)
+    button.TextSize = 18
+    button.Font = Enum.Font.GothamBold
+    button.Parent = btnPanel
+    
+    -- Button click effect
+    button.MouseButton1Click:Connect(function()
+        local character = player.Character
+        if character and character:FindFirstChild("HumanoidRootPart") then
+            character.HumanoidRootPart.CFrame = CFrame.new(position)
+            
+            -- Create part under player for Tp. 2
+            if index == 2 then
+                local part = Instance.new("Part")
+                part.Name = "TeleportPlatform"
+                part.Size = Vector3.new(6, 1, 6)
+                part.Position = position - Vector3.new(0, 3, 0)
+                part.Anchored = true
+                part.CanCollide = true
+                part.Material = Enum.Material.Neon
+                part.BrickColor = BrickColor.new("Cyan")
+                part.Parent = workspace
+                
+                -- Remove part after 10 seconds
+                game:GetService("Debris"):AddItem(part, 10)
+            end
+            
+            -- Visual feedback
+            local originalColor = btnStroke.Color
+            btnStroke.Color = Color3.fromRGB(0, 255, 0)
+            wait(0.2)
+            btnStroke.Color = originalColor
+        end
+    end)
+    
+    -- Hover effect
+    button.MouseEnter:Connect(function()
+        btnStroke.Thickness = 3
+        btnStroke.Transparency = 0.2
+    end)
+    
+    button.MouseLeave:Connect(function()
+        btnStroke.Thickness = 2
+        btnStroke.Transparency = 0.5
+    end)
+end
+
+-- Create teleport buttons
+for i, pos in ipairs(teleportPositions) do
+    createTeleportButton(i, pos)
+end
+
+-- Minimize functionality
+local isMinimized = false
+local originalSize = mainPanel.Size
+
+minimizeBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    
+    local targetSize = isMinimized and UDim2.new(0, 220, 0, 35) or originalSize
+    local tween = TweenService:Create(
+        mainPanel,
+        TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = targetSize}
+    )
+    tween:Play()
+    
+    contentFrame.Visible = not isMinimized
+end)
+
+-- Close functionality
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+print("Teleport GUI loaded successfully!")
